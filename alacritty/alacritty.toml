@@ -1,0 +1,39 @@
+[window]
+decorations = "none"
+opacity = 0.45
+#blur = true
+padding = { x = 10, y = 10 }
+dynamic_padding = false
+
+[scrolling]
+history = 1000
+
+[font]
+size = 15
+
+[font.normal]
+family = "Comic Mono"
+style = "Normal"
+
+[font.bold]
+family = "Comic Mono"
+style = "Bold"
+
+#[font.normal]
+#family = "Fira Code"
+#style = "Regular"
+
+[colors]
+[colors.primary]
+background = "#1e1e2e"
+foreground = "#cdd6f4"
+
+[colors.normal]
+black = "#45475a"
+red = "#f38ba8"
+green = "#a6e3a1"
+yellow = "#f9e2af"
+blue = "#89b4fa"
+magenta = "#cba6f7"
+cyan = "#94e2d5"
+white = "#bac2de"

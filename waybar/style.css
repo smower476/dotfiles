@@ -1,0 +1,374 @@
+* {
+    font-family: 'Comic Mono', 'Noto Sans Mono', 'Font Awesome 6 Free', 'Font Awesome 6 Brands', monospace;
+    font-size: 14px;
+}
+
+/* ============================================
+   ОСНОВНОЕ ОКНО WAYBAR
+   ============================================ */
+window#waybar {
+    background-color: transparent;
+    border: none;
+    color: #ffffff;
+    transition-property: background-color;
+    transition-duration: .5s;
+}
+
+window#waybar.hidden {
+    opacity: 0.2;
+}
+
+window#waybar.termite {
+    background-color: transparent;
+    border: none;
+}
+
+window#waybar.chromium {
+    background-color: transparent;
+    border: none;
+}
+
+/* ============================================
+   ОБЩИЙ ПУЗЫРЬ ДЛЯ ПРАВОЙ СЕКЦИИ
+   ============================================ */
+.modules-right {
+    background: #2d2d2d;
+    border: 2px solid #FFC0FF;
+    border-radius: 24px;
+    padding: 4px 12px;
+    margin: 2px 8px 2px 8px;
+}
+
+/* ============================================
+   СКРЫВАЕМ ПУСТЫЕ ЛЕВУЮ И ЦЕНТРАЛЬНУЮ СЕКЦИИ
+   ============================================ */
+.modules-left,
+.modules-center {
+    background: transparent;
+    border: none;
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    opacity: 0;
+}
+
+/* ============================================
+   ПРИ НАВЕДЕНИИ НА ЛЮБОЙ ЭЛЕМЕНТ — ТЕКСТ #ffdbd0
+   ============================================ */
+#clock:hover,
+#battery:hover,
+#cpu:hover,
+#memory:hover,
+#disk:hover,
+#temperature:hover,
+#backlight:hover,
+#network:hover,
+#pulseaudio:hover,
+#wireplumber:hover,
+#custom-media:hover,
+#tray:hover,
+#mode:hover,
+#idle_inhibitor:hover,
+#scratchpad:hover,
+#power-profiles-daemon:hover,
+#mpd:hover,
+#language:hover,
+#keyboard-state:hover,
+#workspaces button:hover,
+#window:hover,
+#privacy-item:hover {
+    color: #ffdbd0;
+}
+
+/* ============================================
+   КНОПКИ И ОБЩИЕ СТИЛИ
+   ============================================ */
+button {
+    box-shadow: inset 0 -3px transparent;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+}
+
+button:hover {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: none;
+}
+
+#workspaces button {
+    padding: 0 5px;
+    background-color: transparent;
+    color: #ffffff;
+}
+
+#workspaces button:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffdbd0;
+}
+
+#workspaces button.focused,
+#workspaces button.active {
+    background-color: rgba(255, 255, 255, 0.2);
+    box-shadow: inset 0 -2px #ffffff;
+}
+
+#workspaces button.urgent {
+    background-color: rgba(235, 77, 75, 0.6);
+}
+
+#clock,
+#battery,
+#cpu,
+#memory,
+#disk,
+#temperature,
+#backlight,
+#network,
+#pulseaudio,
+#wireplumber,
+#custom-media,
+#tray,
+#mode,
+#idle_inhibitor,
+#scratchpad,
+#power-profiles-daemon,
+#mpd,
+#language,
+#keyboard-state {
+    padding: 0 8px;
+    color: #ffffff;
+    background: transparent;
+    font-weight: bold;
+}
+
+#window,
+#workspaces {
+    margin: 0 4px;
+}
+
+.modules-left > widget:first-child > #workspaces {
+    margin-left: 0;
+}
+
+.modules-right > widget:last-child > #workspaces {
+    margin-right: 0;
+}
+
+#clock {
+    font-weight: bold;
+}
+
+#battery {
+    color: #ffffff;
+}
+
+#battery.charging,
+#battery.plugged {
+    color: #a6e3a1;
+}
+
+@keyframes blink {
+    to {
+        color: #000000;
+        background-color: #f53c3c;
+    }
+}
+
+#battery.critical:not(.charging) {
+    background-color: rgba(245, 60, 60, 0.3);
+    color: #ff6b6b;
+    animation-name: blink;
+    animation-duration: 0.5s;
+    animation-timing-function: steps(12);
+    animation-iteration-count: infinite;
+    animation-direction: alternate;
+}
+
+#power-profiles-daemon {
+    padding-right: 15px;
+}
+
+#power-profiles-daemon.performance {
+    color: #f53c3c;
+}
+
+#power-profiles-daemon.balanced {
+    color: #89b4fa;
+}
+
+#power-profiles-daemon.power-saver {
+    color: #a6e3a1;
+}
+
+#cpu {
+    color: #ffffff;
+}
+
+#memory {
+    color: #ffffff;
+}
+
+#disk {
+    color: #ffffff;
+}
+
+#backlight {
+    color: #ffffff;
+}
+
+#network {
+    color: #ffffff;
+}
+
+#network.disconnected {
+    color: #f53c3c;
+}
+
+#pulseaudio {
+    color: #ffffff;
+}
+
+#pulseaudio.muted {
+    color: #a6a6a6;
+}
+
+#pulseaudio:hover {
+    color: #ffdbd0;
+}
+
+#temperature {
+    color: #ffffff;
+}
+
+#temperature.critical {
+    color: #f53c3c;
+}
+
+#tray {
+    background: transparent;
+}
+
+#tray > .passive {
+    -gtk-icon-effect: dim;
+}
+
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    color: #f53c3c;
+}
+
+#idle_inhibitor {
+    color: #ffffff;
+}
+
+#idle_inhibitor.activated {
+    color: #a6e3a1;
+}
+
+#mpd {
+    color: #ffffff;
+}
+
+#mpd.disconnected {
+    color: #f53c3c;
+}
+
+#mpd.stopped {
+    color: #a6a6a6;
+}
+
+#mpd.paused {
+    color: #89b4fa;
+}
+
+#language {
+    background: transparent;
+    color: #ffffff;
+    padding: 0 6px;
+    margin: 0;
+    min-width: 16px;
+    border-radius: 12px;
+}
+
+#language:hover {
+    background: rgba(255, 255, 255, 0.15);
+    color: #ffdbd0;
+    border-radius: 12px;
+}
+
+#keyboard-state {
+    background: transparent;
+    color: #ffffff;
+    padding: 0 0px;
+    margin: 0 5px;
+    min-width: 16px;
+}
+
+#keyboard-state > label {
+    padding: 0 5px;
+}
+
+#keyboard-state > label.locked {
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 4px;
+}
+
+#scratchpad {
+    background: transparent;
+    color: #ffffff;
+}
+
+#scratchpad.empty {
+    background-color: transparent;
+}
+
+#privacy {
+    padding: 0;
+}
+
+#privacy-item {
+    padding: 0 5px;
+    color: white;
+    background: transparent;
+}
+
+#privacy-item.screenshare {
+    color: #cf5700;
+}
+
+#privacy-item.audio-in {
+    color: #1ca000;
+}
+
+#privacy-item.audio-out {
+    color: #0069d4;
+}
+
+#custom-media {
+    color: #ffffff;
+}
+
+#custom-wallpaper {
+    color: #FFC0FF;
+    font-size: 18px;
+    font-weight: bold;
+    animation: pulse 2.5s ease-in-out infinite;
+    padding: 0 4px;
+    min-width: 20px;
+}
+
+@keyframes pulse {
+    0% {
+        opacity: 0.3;
+    }
+    50% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0.3;
+    }
+}
+
+#custom-wallpaper:hover {
+    color: #ffdbd0;
+}
