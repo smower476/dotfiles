@@ -170,7 +170,7 @@
 
     "custom/wallpaper": {
         "format": "●",
-        "on-click": "file=/tmp/wallpaper_ts; now=$(date +%s); last=$(cat $file 2>/dev/null || echo 0); if [ $((now-last)) -ge 2 ]; then echo $now > $file; find ~/Pictures/Wallpaper -type f | shuf -n1 | xargs -I{} sh -c 'pkill mpvpaper; nohup mpvpaper HDMI-A-1 -o \"loop-file=inf --panscan=1.0\" \"{}\" >/dev/null 2>&1 &'; fi",
+	"on-click": "file=/tmp/wallpaper_ts; now=$(date +%s); last=$(cat $file 2>/dev/null || echo 0); if [ $((now-last)) -ge 2 ]; then echo $now > $file; pkill mpvpaper; find ~/Pictures/Wallpaper -type f | shuf -n1 | xargs -I{} nohup mpvpaper HDMI-A-1 -o \"loop-file=inf --panscan=1.0\" \"{}\" >/dev/null 2>&1 & find ~/Pictures/Wallpaper -type f | shuf -n1 | xargs -I{} nohup mpvpaper DP-1 -o \"loop-file=inf --panscan=1.0\" \"{}\" >/dev/null 2>&1 & fi",
 	"tooltip": true,
         "tooltip-format": "Случайные обои"
     }
