@@ -9,6 +9,7 @@
 
 //Wallpaper
 spawn-at-startup "sh" "-c" "find ~/Pictures/Wallpaper -type f | shuf -n1 | xargs -I{} mpvpaper HDMI-A-1 -o \"loop-file=inf --panscan=1.0\" \"{}\""
+spawn-at-startup "sh" "-c" "find ~/Pictures/Wallpaper -type f | shuf -n1 | xargs -I{} mpvpaper DP-1 -o \"loop-file=inf --panscan=1.0\" \"{}\""
 
 input {
     keyboard {
