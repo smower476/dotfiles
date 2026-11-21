@@ -1,6 +1,6 @@
 * {
     font-family: 'Comic Mono', 'Noto Sans Mono', 'Font Awesome 6 Free', 'Font Awesome 6 Brands', monospace;
-    font-size: 14px;
+    font-size: 12px;
 }
 
 /* ============================================
@@ -28,21 +28,25 @@ window#waybar.chromium {
     border: none;
 }
 
-/* ============================================
-   ОБЩИЙ ПУЗЫРЬ ДЛЯ ПРАВОЙ СЕКЦИИ
-   ============================================ */
-.modules-right {
-    background: #2d2d2d;
-    border: 2px solid #FFC0FF;
-    border-radius: 24px;
-    padding: 4px 12px;
-    margin: 2px 8px 2px 8px;
+#custom-gpu {
+    font-weight: 900;
 }
 
 /* ============================================
-   СКРЫВАЕМ ПУСТЫЕ ЛЕВУЮ И ЦЕНТРАЛЬНУЮ СЕКЦИИ
+   ОБЩИЙ ПУЗЫРЬ ДЛЯ ЛЕВОЙ СЕКЦИИ
    ============================================ */
-.modules-left,
+.modules-left {
+    background: #2d2d2d;
+    border: 1px solid #FFC0FF;
+    border-radius: 14px;
+    padding: 3px 0;
+    margin: 2px 1px;
+}
+
+/* ============================================
+   СКРЫВАЕМ ПУСТЫЕ ПРАВУЮ И ЦЕНТРАЛЬНУЮ СЕКЦИИ
+   ============================================ */
+.modules-right,
 .modules-center {
     background: transparent;
     border: none;
@@ -55,10 +59,11 @@ window#waybar.chromium {
 /* ============================================
    ПРИ НАВЕДЕНИИ НА ЛЮБОЙ ЭЛЕМЕНТ — ТЕКСТ #ffdbd0
    ============================================ */
-#clock:hover,
+#custom-clock:hover,
+#custom-gpu:hover,
 #battery:hover,
-#cpu:hover,
-#memory:hover,
+#custom-cpu:hover,
+#custom-memory:hover,
 #disk:hover,
 #temperature:hover,
 #backlight:hover,
@@ -72,7 +77,7 @@ window#waybar.chromium {
 #scratchpad:hover,
 #power-profiles-daemon:hover,
 #mpd:hover,
-#language:hover,
+#custom-language:hover,
 #keyboard-state:hover,
 #workspaces button:hover,
 #window:hover,
@@ -116,10 +121,10 @@ button:hover {
     background-color: rgba(235, 77, 75, 0.6);
 }
 
-#clock,
+#custom-clock,
 #battery,
-#cpu,
-#memory,
+#custom-cpu,
+#custom-memory,
 #disk,
 #temperature,
 #backlight,
@@ -133,7 +138,7 @@ button:hover {
 #scratchpad,
 #power-profiles-daemon,
 #mpd,
-#language,
+#custom-language,
 #keyboard-state {
     padding: 0 8px;
     color: #ffffff;
@@ -150,11 +155,11 @@ button:hover {
     margin-left: 0;
 }
 
-.modules-right > widget:last-child > #workspaces {
+.modules-left > widget:last-child > #workspaces {
     margin-right: 0;
 }
 
-#clock {
+#custom-clock {
     font-weight: bold;
 }
 
@@ -200,11 +205,11 @@ button:hover {
     color: #a6e3a1;
 }
 
-#cpu {
+#custom-cpu {
     color: #ffffff;
 }
 
-#memory {
+#custom-memory {
     color: #ffffff;
 }
 
@@ -281,16 +286,19 @@ button:hover {
     color: #89b4fa;
 }
 
-#language {
+#custom-language {
     background: transparent;
     color: #ffffff;
-    padding: 0 6px;
+    font-family: 'Noto Sans Mono';
+    font-weight: 900;
+    text-shadow: 0 0 1px #ffffff;
+    padding: 0;
     margin: 0;
-    min-width: 16px;
+    min-width: 0;
     border-radius: 12px;
 }
 
-#language:hover {
+#custom-language:hover {
     background: rgba(255, 255, 255, 0.15);
     color: #ffdbd0;
     border-radius: 12px;
@@ -350,11 +358,12 @@ button:hover {
 
 #custom-wallpaper {
     color: #FFC0FF;
-    font-size: 18px;
-    font-weight: bold;
+    font-family: "Font Awesome 6 Free";
+    font-size: 8px;
+    font-weight: 900;
     animation: pulse 2.5s ease-in-out infinite;
-    padding: 0 4px;
-    min-width: 20px;
+    padding: 0;
+    min-width: 0;
 }
 
 @keyframes pulse {
@@ -371,4 +380,8 @@ button:hover {
 
 #custom-wallpaper:hover {
     color: #ffdbd0;
+}
+
+#custom-cpu, #custom-memory, #custom-gpu, #pulseaudio, #custom-clock {
+    padding: 3px 0;
 }

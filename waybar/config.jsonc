@@ -1,14 +1,16 @@
 // -*- mode: jsonc -*-
 {
-    "height": 20,
+    "position": "left",
+    "width": 28,
     "spacing": 2,
-    "modules-right": [
+    "modules-left": [
         "custom/wallpaper",
-        "cpu",
-        "memory",
+        "custom/cpu",
+	"custom/gpu",
+        "custom/memory",
         "pulseaudio",
-        "niri/language",
-        "clock",
+        "custom/language",
+        "custom/clock",
         "tray"
     ],
     "keyboard-state": {
@@ -64,18 +66,44 @@
         }
     },
     "tray": {
-        "spacing": 10
+        "icon-size": 12,
+        "spacing": 2
     },
-    "clock": {
-        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>",
-        "format-alt": "{:%Y-%m-%d}"
+    "custom/clock": {
+        "align": 0.5,
+        "justify": "center",
+        "format": "{text}",
+        "exec": "python3 $HOME/dotfiles/waybar/clock.py",
+        "return-type": "json",
+        "interval": 10,
+        "tooltip": true
     },
-    "cpu": {
-        "format": "{usage}% ",
-        "tooltip": false
+    "custom/cpu": {
+        "align": 0.5,
+        "justify": "center",
+        "format": "<span size='9pt'></span>\n{text}",
+        "exec": "python3 $HOME/dotfiles/waybar/cpu.py",
+        "return-type": "json",
+        "interval": 2,
+        "tooltip": true
     },
-    "memory": {
-        "format": "{}% "
+    "custom/memory": {
+        "align": 0.5,
+        "justify": "center",
+        "format": "<span size='10.5pt'></span>\n{text}",
+        "exec": "python3 $HOME/dotfiles/waybar/memory.py",
+        "return-type": "json",
+        "interval": 2,
+        "tooltip": true
+    },
+    "custom/gpu": {
+        "align": 0.5,
+        "justify": "center",
+        "exec": "python3 $HOME/dotfiles/waybar/gpu.py",
+        "return-type": "json",
+        "interval": 2,
+        "format": "<span size='8pt'></span>\n{text}",
+        "tooltip": true
     },
     "temperature": {
         "critical-threshold": 80,
@@ -118,10 +146,12 @@
         "format-alt": "{ifname}: {ipaddr}/{cidr}"
     },
     "pulseaudio": {
-        "format": "{volume}% {icon} {format_source}",
-        "format-bluetooth": "{volume}% {icon} {format_source}",
-        "format-bluetooth-muted": " {icon} {format_source}",
-        "format-muted": " {format_source}",
+        "align": 0.5,
+        "justify": "center",
+        "format": "<span size='9pt'>{icon}</span>\n{volume}%",
+        "format-bluetooth": "<span size='8pt'>{icon}</span>\n{volume}%",
+        "format-bluetooth-muted": "<span size='9pt'></span>\n",
+        "format-muted": "<span size='9pt'></span>\n0%",
         "format-source": "{volume}% ",
         "format-source-muted": "",
         "format-icons": {
@@ -133,14 +163,19 @@
             "car": "",
             "default": ["", "", ""]
         },
+        "tooltip-format": "Audio output: {volume}%\nDevice: {desc}",
         "on-click": "pavucontrol"
     },
-    "niri/language": {
-        "format": "{}",
-        "format-en": "EN",
-        "format-ru": "RU",
+    "custom/language": {
+        "align": 0.5,
+        "justify": "center",
+        "format": "{text}",
+        "exec": "python3 $HOME/dotfiles/waybar/language.py",
+        "return-type": "json",
+        "restart-interval": 5,
+        "exec-on-event": false,
         "on-click": "niri msg action switch-layout next",
-        "tooltip": false,
+        "tooltip": true,
         "spacing": 0,
         "min-length": 2
     },
@@ -169,9 +204,11 @@
     },
 
     "custom/wallpaper": {
-        "format": "●",
-	"on-click": "file=/tmp/wallpaper_ts; now=$(date +%s); last=$(cat $file 2>/dev/null || echo 0); if [ $((now-last)) -ge 2 ]; then echo $now > $file; pkill mpvpaper; find ~/Pictures/Wallpaper -type f | shuf -n1 | xargs -I{} nohup mpvpaper HDMI-A-1 -o \"loop-file=inf --panscan=1.0\" \"{}\" >/dev/null 2>&1 & find ~/Pictures/Wallpaper -type f | shuf -n1 | xargs -I{} nohup mpvpaper DP-1 -o \"loop-file=inf --panscan=1.0\" \"{}\" >/dev/null 2>&1 & fi",
+        "align": 0.5,
+        "justify": "center",
+        "format": "",
+	    "on-click": "file=/tmp/wallpaper_ts; now=$(date +%s); last=$(cat $file 2>/dev/null || echo 0); if [ $((now-last)) -ge 2 ]; then echo $now > $file; pkill mpvpaper; find ~/Pictures/Wallpaper -type f | shuf -n1 | xargs -I{} nohup mpvpaper HDMI-A-1 -o \"loop-file=inf --panscan=1.0 --hwdec=nvdec\" \"{}\" >/dev/null 2>&1 & find ~/Pictures/Wallpaper -type f | shuf -n1 | xargs -I{} nohup mpvpaper DP-1 -o \"loop-file=inf --panscan=1.0 --hwdec=nvdec\" \"{}\" >/dev/null 2>&1 & fi",
 	"tooltip": true,
-        "tooltip-format": "Случайные обои"
+        "tooltip-format": "Click to change wallpaper"
     }
 }
