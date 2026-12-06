@@ -17,6 +17,18 @@ STATIC = {".avif", ".bmp", ".jpeg", ".jpg", ".png", ".webp"}
 VIDEO = {".gif", ".m4v", ".mkv", ".mov", ".mp4", ".webm"}
 
 
+def install_picker_defaults():
+    config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+    config_dir = Path(os.environ.get("SKWD_WALL_V2_CONFIG") or config_home / "skwd-wall-v2")
+    config_dir.mkdir(parents=True, exist_ok=True)
+    defaults = Path(__file__).with_name("skwd-wall.json").read_text(encoding="utf-8")
+    try:
+        with (config_dir / "config.json").open("x", encoding="utf-8") as config:
+            config.write(defaults)
+    except FileExistsError:
+        pass
+
+
 def random_wallpapers(animate):
     outputs = json.loads(subprocess.check_output(["niri", "msg", "-j", "outputs"]))
     active = sorted(name for name, output in outputs.items() if output.get("logical"))
@@ -81,6 +93,8 @@ def main():
                     return 0
             else:
                 fcntl.flock(lock, fcntl.LOCK_EX)
+            if action == "startup":
+                install_picker_defaults()
             if action in ("startup", "random"):
                 random_wallpapers(animate=action == "random")
             else:
