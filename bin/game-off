@@ -1,0 +1,103 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Auto-elevate to root if run without sudo
+if [[ $EUID -ne 0 ]]; then
+    exec sudo "$0" "$@"
+fi
+
+exec 9>/run/fedora-gaming.lock
+flock 9
+state=/run/fedora-gaming
+
+report_ram() {
+    local used_ram
+    used_ram=$(LC_ALL=C free -m | awk '/^Mem:/ { print $3 }')
+    echo "Current system RAM in use: ${used_ram:-unknown} MiB."
+}
+
+if [[ ! -d "$state" ]]; then
+    echo "Desktop mode is already active (gaming mode was not turned on)."
+    report_ram
+    exit 0
+fi
+
+uid=$(id -u chicken 2>/dev/null || echo 1000)
+
+# Run wallpaper control in the desktop user's session, never as root.
+wallpaper_control() {
+    runuser -u chicken -- env \
+        XDG_RUNTIME_DIR="/run/user/$uid" \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+        python3 /home/chicken/dotfiles/wallpaper/wallpaper.py "$1"
+}
+
+echo "--- Restoring Desktop Mode ---"
+
+wallpaper_failed=0
+
+# 1. Resume the wallpaper only when gaming mode paused it.
+if [[ -f "$state/wallpaper-paused" ]]; then
+    if wallpaper_control resume; then
+        rm -f "$state/wallpaper-paused"
+        echo "Animated wallpaper resumed."
+    else
+        echo "Could not resume animated wallpaper; restoring services before retry." >&2
+        wallpaper_failed=1
+    fi
+fi
+
+# 2. Restart services that were running before gaming mode
+# llama-server starts with load-on-startup=false (0 VRAM used, model loads on demand)
+if [[ -f "$state/services" ]]; then
+    while read -r unit; do
+        case "$unit" in
+            llama-server|comfyui|agent-web)
+                echo "Starting service: $unit"
+                systemctl start "$unit"
+                ;;
+        esac
+    done < "$state/services"
+fi
+
+# 3. Ensure llama-server has 0 models in VRAM (strictly in standby)
+if systemctl is-active --quiet llama-server; then
+    for i in {1..10}; do
+        if curl -s -m 1 http://127.0.0.1:11434/props >/dev/null 2>&1; then
+            break
+        fi
+        sleep 0.5
+    done
+    curl -s -m 3 http://127.0.0.1:11434/models 2>/dev/null | python3 -c '
+import sys, json, urllib.request
+try:
+    data = json.load(sys.stdin).get("data", [])
+    for m in data:
+        if m.get("status", {}).get("value") == "loaded":
+            req = urllib.request.Request(
+                "http://127.0.0.1:11434/models/unload",
+                data=json.dumps({"model": m["id"]}).encode("utf-8"),
+                headers={"Content-Type": "application/json"}
+            )
+            urllib.request.urlopen(req, timeout=3)
+except Exception:
+    pass
+' || true
+fi
+
+# 4. Clean up state
+if [[ $wallpaper_failed == 0 ]]; then
+    rm -rf "$state"
+fi
+
+echo "--------------------------------"
+used_vram=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null || echo "unknown")
+if [[ $wallpaper_failed == 0 ]]; then
+    echo "Desktop mode active: services and wallpaper restored."
+else
+    echo "Desktop services restored, but wallpaper recovery failed. Run game-off again to retry." >&2
+fi
+echo "Models are in standby (0 VRAM used; will autoload on demand)."
+echo "Current GPU VRAM in use: ${used_vram} MiB."
+report_ram
+exit "$wallpaper_failed"

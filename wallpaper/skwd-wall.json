@@ -1,0 +1,14 @@
+{
+  "library": {
+    "folders": ["~/Pictures/Wallpaper"]
+  },
+  "monitor": "DP-1",
+  "restoreOnStartup": false,
+  "transition": {
+    "enabled": true,
+    "shader": "fade",
+    "durationMs": 220,
+    "presetTiming": false,
+    "fps": 60
+  }
+}

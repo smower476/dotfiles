@@ -7,11 +7,8 @@
 // Find the full list of options on the wiki:
 // https://niri-wm.github.io/niri/Configuration:-Input
 
-//Wallpaper
-spawn-at-startup "sh" "-c" "find ~/Pictures/Wallpaper -type f | shuf -n1 | xargs -I{} mpvpaper HDMI-A-1 -o \"loop-file=inf --panscan=1.0 --hwdec=nvdec\" \"{}\""
-
-spawn-at-startup "sh" "-c" "find ~/Pictures/Wallpaper -type f | shuf -n1 | xargs -I{} mpvpaper DP-1 -o \"loop-file=inf --panscan=1.0 --hwdec=nvdec\" \"{}\""
-
+// Choose new desktop wallpapers at each login.
+spawn-sh-at-startup "exec python3 ~/dotfiles/wallpaper/wallpaper.py startup"
 
 input {
     keyboard {
@@ -87,6 +84,8 @@ input {
 // Remember to uncomment the node by removing "/-"!
 
 output "DP-1" {
+    position x=0 y=0
+    focus-at-startup
     // Uncomment this line to disable this output.
     // off
 
@@ -117,6 +116,7 @@ output "DP-1" {
 }
 
 output "HDMI-A-1" {
+    position x=-1920 y=0
     // Uncomment this line to disable this output.
     // off
 
@@ -144,7 +144,6 @@ output "HDMI-A-1" {
     // so to put another output directly adjacent to it on the right, set its x to 1920.
     // If the position is unset or results in an overlap, the output is instead placed
     // automatically.
-    position x=1920 y=0
 }
 
 // Settings that influence how windows are positioned and sized.
@@ -521,7 +520,7 @@ binds {
     Mod+U              { focus-workspace-down; }
     Mod+I              { focus-workspace-up; }
     Mod+S              { focus-workspace-down; }
-    Mod+W              { focus-workspace-up; }    
+    Mod+W              { focus-workspace-up-or-create; }
     Mod+Ctrl+Page_Down { move-column-to-workspace-down; }
     Mod+Ctrl+Page_Up   { move-column-to-workspace-up; }
     Mod+Ctrl+U         { move-column-to-workspace-down; }
@@ -692,4 +691,35 @@ binds {
     // moving the mouse or pressing any other key.
     Mod+Shift+P { power-off-monitors; }
 
+}
+
+// Global Qt theme integration
+environment {
+    LANG "en_US.UTF-8"
+    LANGUAGE "en_US:en"
+    __GL_SHADER_DISK_CACHE "1"
+    __GL_SHADER_DISK_CACHE_SIZE "3221225472"
+    QT_QPA_PLATFORMTHEME "gtk3"
+}
+
+// Deadlock: use the entire gaming display, without tiled decorations.
+window-rule {
+    match app-id="^steam_app_1422450$"
+    open-on-output "DP-1"
+    open-fullscreen true
+    border { off; }
+    focus-ring { off; }
+    geometry-corner-radius 0
+    clip-to-geometry false
+}
+
+// Deadlock gamescope surface: retain the same gaming display and fullscreen.
+window-rule {
+    match app-id="^gamescope$"
+    open-on-output "DP-1"
+    open-fullscreen true
+    border { off; }
+    focus-ring { off; }
+    geometry-corner-radius 0
+    clip-to-geometry false
 }

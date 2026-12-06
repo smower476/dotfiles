@@ -1,0 +1,84 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Auto-elevate to root if run without sudo
+if [[ $EUID -ne 0 ]]; then
+    exec sudo "$0" "$@"
+fi
+
+exec 9>/run/fedora-gaming.lock
+flock 9
+state=/run/fedora-gaming
+
+if [[ -d "$state" ]]; then
+    echo "Gaming mode is already active."
+    exit 0
+fi
+
+install -d -m 700 "$state"
+uid=$(id -u chicken 2>/dev/null || echo 1000)
+
+# Run wallpaper control in the desktop user's session, never as root.
+wallpaper_control() {
+    runuser -u chicken -- env \
+        XDG_RUNTIME_DIR="/run/user/$uid" \
+        DBUS_SESSION_BUS_ADDRESS="unix:path=/run/user/$uid/bus" \
+        python3 /home/chicken/dotfiles/wallpaper/wallpaper.py "$1"
+}
+
+echo "--- Preparing PC for Gaming ---"
+
+# 1. Unload any active models from llama-server before stopping
+if systemctl is-active --quiet llama-server; then
+    echo "Unloading LLM models from VRAM..."
+    curl -s -m 3 http://127.0.0.1:11434/models 2>/dev/null | python3 -c '
+import sys, json, urllib.request
+try:
+    data = json.load(sys.stdin).get("data", [])
+    for m in data:
+        if m.get("status", {}).get("value") == "loaded":
+            req = urllib.request.Request(
+                "http://127.0.0.1:11434/models/unload",
+                data=json.dumps({"model": m["id"]}).encode("utf-8"),
+                headers={"Content-Type": "application/json"}
+            )
+            urllib.request.urlopen(req, timeout=3)
+except Exception:
+    pass
+' || true
+fi
+
+# 2. Save active services and stop them
+ai_services=(llama-server comfyui agent-web)
+for unit in "${ai_services[@]}"; do
+    if systemctl is-active --quiet "$unit"; then
+        printf "%s\n" "$unit" >> "$state/services"
+        echo "Stopping service: $unit"
+        systemctl stop "$unit"
+    fi
+done
+
+# 3. Terminate any standalone ComfyUI process if running outside systemd
+while read -r pid; do
+    [[ -n "$pid" ]] || continue
+    echo "Terminating ComfyUI process (PID $pid)..."
+    kill -TERM "$pid" 2>/dev/null || true
+done < <(pgrep -u "$uid" -f "/opt/ComfyUI" || true)
+
+# 4. Pause the Skwd wallpaper backend to release its rendering resources.
+if wallpaper_control pause; then
+    touch "$state/wallpaper-paused"
+    echo "Animated wallpaper paused."
+else
+    echo "Warning: could not pause animated wallpaper." >&2
+fi
+
+# 5. Status report
+echo "--------------------------------"
+free_vram=$(nvidia-smi --query-gpu=memory.free --format=csv,noheader,nounits 2>/dev/null || echo "unknown")
+if [[ -f "$state/wallpaper-paused" ]]; then
+    echo "Gaming mode active: AI services stopped, wallpaper paused."
+else
+    echo "Gaming mode active: AI services stopped; wallpaper could not be paused."
+fi
+echo "Free GPU VRAM: ${free_vram} MiB available."

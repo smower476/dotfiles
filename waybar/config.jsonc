@@ -207,8 +207,9 @@
         "align": 0.5,
         "justify": "center",
         "format": "",
-	    "on-click": "file=/tmp/wallpaper_ts; now=$(date +%s); last=$(cat $file 2>/dev/null || echo 0); if [ $((now-last)) -ge 2 ]; then echo $now > $file; pkill mpvpaper; find ~/Pictures/Wallpaper -type f | shuf -n1 | xargs -I{} nohup mpvpaper HDMI-A-1 -o \"loop-file=inf --panscan=1.0 --hwdec=nvdec\" \"{}\" >/dev/null 2>&1 & find ~/Pictures/Wallpaper -type f | shuf -n1 | xargs -I{} nohup mpvpaper DP-1 -o \"loop-file=inf --panscan=1.0 --hwdec=nvdec\" \"{}\" >/dev/null 2>&1 & fi",
-	"tooltip": true,
-        "tooltip-format": "Click to change wallpaper"
+        "on-click": "python3 ~/dotfiles/wallpaper/wallpaper.py random",
+        "on-click-right": "skwd-wall-v2",
+        "tooltip": true,
+        "tooltip-format": "Left click: random wallpapers\nRight click: open Skwd-wall"
     }
 }
